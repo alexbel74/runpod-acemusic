@@ -12,12 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip3 install --no-cache-dir --upgrade pip && \
     pip3 install --no-cache-dir runpod requests
 
-# Install ACE Music v1 Flash CLI binary + pre-bake its isolated Python/vLLM/PyTorch runtime
+# Install ACE Music v1 Flash CLI binary (runtime & models persist on /runpod-volume on first GPU boot)
 RUN curl -fsSL https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/latest/download/install.sh -o /tmp/install_ace.sh && \
-    ACEMUSIC_SKIP_DOWNLOAD=1 sh /tmp/install_ace.sh || true && \
-    ls -la /root/.local/bin/acemusic && \
+    sh /tmp/install_ace.sh || true && \
+    test -x /root/.local/bin/acemusic && \
     /root/.local/bin/acemusic --version && \
-    /root/.local/bin/acemusic setup && \
     rm -f /tmp/install_ace.sh
 
 WORKDIR /app

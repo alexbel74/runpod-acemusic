@@ -64,6 +64,11 @@ def _ensure_service_ready() -> Dict[str, str]:
                 return env
             _SERVICE_READY = False
 
+        print("[acemusic] Ensuring Python/vLLM GPU runtime is set up on volume...", flush=True)
+        su = subprocess.run([ACE_BIN, "setup"], env=env, capture_output=True, text=True, timeout=600)
+        if su.returncode != 0:
+            raise RuntimeError(f"acemusic setup failed:\n{(su.stdout + su.stderr)[-1200:]}")
+
         print("[acemusic] Ensuring models are downloaded...", flush=True)
         dl = subprocess.run([ACE_BIN, "download"], env=env, capture_output=True, text=True, timeout=900)
         if dl.returncode != 0:
